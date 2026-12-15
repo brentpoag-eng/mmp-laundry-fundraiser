@@ -34,3 +34,9 @@ For the full site locally: `npx netlify-cli dev` (set `ADMIN_KEY` in a `.env` fi
 - Totals are recalculated on the server; the browser total is only a display.
 - One PDF page = one seller, up to 20 customers. More customers continue on another page.
 - "Total Paid" on the PDF is left blank for you to fill in as checks come in.
+
+## Security notes
+- Admin endpoints (`/api/orders`, `/api/export`) require the `x-admin-key` header; 10 wrong keys from one IP locks that IP out for 15 minutes.
+- `/api/submit` accepts bodies up to 4 KB and 15 orders per IP per hour (plus a honeypot field).
+- Security headers (CSP, HSTS, frame denial, etc.) are set in `netlify.toml`.
+- Use a long random `ADMIN_KEY` (20+ characters) and rotate it after the fundraiser. Delete orders after the fundraiser ends.

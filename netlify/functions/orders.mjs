@@ -1,4 +1,4 @@
-import { adminUser, json } from "./lib/auth.mjs";
+import { requireAdmin, json } from "./lib/auth.mjs";
 import { ordersStore, loadAll } from "./lib/store.mjs";
 import { updateOrder } from "./lib/orders.mjs";
 import { payMethods } from "../../public/catalog.js";
@@ -8,8 +8,9 @@ import { payMethods } from "../../public/catalog.js";
 // PUT /api/orders?id=...     -> edit one order (admin)
 // DELETE /api/orders?id=...  -> remove one order (admin)
 export default async (req) => {
-  const user = adminUser(req);
-  if (!user) return json({ error: "Unauthorized." }, 401);
+  const auth = await requireAdmin(req);
+  if (auth.response) return auth.response;
+  const user = auth.user;
 
   const store = ordersStore();
   if (req.method === "GET") return json({ orders: await loadAll(store), user });

@@ -1,4 +1,4 @@
-import { adminUser, json } from "./lib/auth.mjs";
+import { requireAdmin, json } from "./lib/auth.mjs";
 import { ordersStore, loadAll } from "./lib/store.mjs";
 import { buildPdf } from "./lib/pdf.mjs";
 import { buildTally } from "./lib/tally.mjs";
@@ -9,7 +9,8 @@ import { ordersToCsv } from "./lib/csv.mjs";
 // GET /api/export?format=csv            -> all orders as CSV
 // GET /api/export?format=tally          -> vendor's Individual Tally Form with totals per product
 export default async (req) => {
-  if (!adminUser(req)) return json({ error: "Unauthorized." }, 401);
+  const auth = await requireAdmin(req);
+  if (auth.response) return auth.response;
 
   const url = new URL(req.url);
   const format = url.searchParams.get("format") || "pdf";
